@@ -1,87 +1,96 @@
-# Assignment 11 – Refactoring
+Assignment 11 – Refactoring
 
 Vedat Akturk
 
 For each exercise: the code smells I found and the refactoring techniques I used.
 All tests pass after refactoring (26 tests: 16 original + 10 new for the fixed bugs).
 
-## Exercise 1 – Matcher
+Exercise 1 – Matcher
 
-**Code smells**
-- Long method: `match()` does three jobs (clip, length check, compare).
-- Comments used to explain blocks of code.
-- Side effect: `match()` changed the caller's array.
+Code smells
 
-**Refactoring**
-- Extract Method: `clip()` and `allWithinDelta()`.
-- Separate Query from Modifier: `clip()` returns a new array.
-- Moved the length check to the start.
+Long method: match() does three jobs (clip, length check, compare).
+Comments used to explain blocks of code.
+Side effect: match() changed the caller's array.
 
-**Bug fixed:** The input array is no longer changed.
+Refactoring
 
-## Exercise 2 – Configuration
+Extract Method: clip() and allWithinDelta().
+Separate Query from Modifier: clip() returns a new array.
+Moved the length check to the start.
 
-**Code smells**
-- Duplicated code: the same read-and-check block appears three times.
-- Long method: `load()`.
-- Public fields: anyone can set invalid values.
+Bug fixed: The input array is no longer changed.
 
-**Refactoring**
-- Extract Method: `readPositiveInt()` and `requireMultipleOf()`.
-- Encapsulate Field: private fields with getters.
-- Constants for the property names.
+Exercise 2 – Configuration
 
-**Bug fixed:** Non-numeric values now throw `ConfigurationException`, and a failed load no longer leaves the object half-updated.
+Code smells
 
-## Exercise 3 – Expression
+Duplicated code: the same read-and-check block appears three times.
+Long method: load().
+Public fields: anyone can set invalid values.
 
-**Code smells**
-- Switch statement on a type code (the `char op`).
-- Temporary field: constants don't use `left`/`right`, operators don't use `constant`.
-- Primitive obsession: the operator is a plain `char`.
+Refactoring
 
-**Refactoring**
-- Replace Type Code with Subclasses: `Constant` and `BinaryExpression`.
-- Replace Conditional with Polymorphism: each subclass has its own `evaluate()`.
-- `Operator` enum instead of `char`; factory methods `constant()` and `binary()`.
+Extract Method: readPositiveInt() and requireMultipleOf().
+Encapsulate Field: private fields with getters.
+Constants for the property names.
 
-**Bug fixed:** An unknown operator is rejected when the expression is created.
+Bug fixed: Non-numeric values now throw ConfigurationException, and a failed load no longer leaves the object half-updated.
 
-## Exercise 4 – Person
+Exercise 3 – Expression
 
-**Code smells**
-- Duplicated code: three clients build the same "Last, First Middle" text.
-- Feature envy: clients only use Person's fields.
-- Shotgun surgery: one format change needs edits in four classes.
+Code smells
 
-**Refactoring**
-- Move Method: `fullName()` and `lastNameFirst()` moved into `Person`.
-- Encapsulate Field: private fields with getters.
-- Clients now call Person's methods.
+Switch statement on a type code (the char op).
+Temporary field: constants don't use left/right, operators don't use constant.
+Primitive obsession: the operator is a plain char.
 
-## Exercise 5 – CsvWriter
+Refactoring
 
-**Code smells**
-- Divergent change: CSV rules and output (`System.out`) are in one class.
-- Output is hard-wired to `System.out`, so the test could not check it.
+Replace Type Code with Subclasses: Constant and BinaryExpression.
+Replace Conditional with Polymorphism: each subclass has its own evaluate().
+Operator enum instead of char; factory methods constant() and binary().
 
-**Refactoring**
-- Extract Class: `CsvFormat` holds the CSV rules.
-- `CsvWriter` can write to any `Writer` (`System.out` is still the default).
-- Simpler code with `String.replace()` and string joining.
+Bug fixed: An unknown operator is rejected when the expression is created.
 
-**Bug fixed:** Fields with line breaks are now quoted. The test now checks the output.
+Exercise 4 – Person
 
-## Exercise 6 – TicTacToe
+Code smells
 
-**Code smells**
-- Duplicated code: `winner()` repeats the same check for rows, columns and diagonals.
-- Magic numbers: `9`, `3`, `-1` and `'-'` have no names.
-- Public mutable field: `board` can be changed from outside.
+Duplicated code: three clients build the same Last, First Middle text.
+Feature envy: clients only use Person's fields.
+Shotgun surgery: one format change needs edits in four classes.
 
-**Refactoring**
-- Replaced repeated checks with a table of winning lines.
-- Extract Method: `findWinningMove()`, `firstEmptySquare()`, `isEmpty()`.
-- Constants `EMPTY`, `NO_MOVE`, `SQUARES`; `board` is private and immutable.
+Refactoring
+Move Method: fullName() and lastNameFirst() moved into Person.
+Encapsulate Field: private fields with getters.
+Clients now call Person's methods.
 
-**Bug fixed:** Wrong board size or a move on a taken square is now rejected.
+Exercise 5 – CsvWriter
+
+Code smells
+
+Divergent change: CSV rules and output (System.out) are in one class.
+Output is hard-wired to System.out, so the test could not check it.
+
+Refactoring
+Extract Class: CsvFormat holds the CSV rules.
+CsvWriter can write to any Writer
+Simpler code with String.replace() and string joining.
+
+Bug fixed: Fields with line breaks are now quoted. The test now checks the output.
+
+Exercise 6 – TicTacToe
+
+Code smells
+Duplicated code: winner() repeats the same check for rows, columns and diagonals.
+Magic numbers: 9, 3, -1 and '-' have no names.
+Public mutable field: board can be changed from outside.
+
+Refactoring
+
+Replaced repeated checks with a table of winning lines.
+Extract Method: findWinningMove(), firstEmptySquare(), isEmpty().
+Constants EMPTY, NO_MOVE, SQUARES; board is private and immutable.
+
+Bug fixed: Wrong board size or a move on a taken square is now rejected.
